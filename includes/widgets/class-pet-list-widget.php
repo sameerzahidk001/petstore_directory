@@ -198,14 +198,17 @@ class Petstore_Directory_Pet_List_Widget extends \Elementor\Widget_Base {
 							<td class="petstore-directory-photo">
 								<?php if ( ! empty( $pet['photo'] ) ) : ?>
 									<img
+										class="petstore-directory-photo-img"
 										src="<?php echo esc_url( $pet['photo'] ); ?>"
 										alt="<?php echo esc_attr( $pet['name'] ); ?>"
 										loading="lazy"
 										width="64"
 										height="64"
+										onerror="this.classList.add('is-broken'); this.removeAttribute('src');"
 									/>
+									<span class="petstore-directory-photo-fallback" aria-hidden="true"><?php esc_html_e( 'No photo', 'petstore-directory' ); ?></span>
 								<?php else : ?>
-									<span class="petstore-directory-no-photo"><?php esc_html_e( '—', 'petstore-directory' ); ?></span>
+									<span class="petstore-directory-no-photo"><?php esc_html_e( 'No photo', 'petstore-directory' ); ?></span>
 								<?php endif; ?>
 							</td>
 							<td><?php echo esc_html( $pet['name'] ); ?></td>

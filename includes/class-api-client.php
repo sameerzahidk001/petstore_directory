@@ -150,8 +150,9 @@ class Petstore_Directory_API_Client {
 		$photo = '';
 		if ( ! empty( $item['photoUrls'] ) && is_array( $item['photoUrls'] ) ) {
 			foreach ( $item['photoUrls'] as $candidate ) {
-				if ( is_string( $candidate ) && '' !== trim( $candidate ) ) {
-					$photo = $candidate;
+				$normalized = self::normalize_photo_url( $candidate );
+				if ( '' !== $normalized ) {
+					$photo = $normalized;
 					break;
 				}
 			}
@@ -163,6 +164,48 @@ class Petstore_Directory_API_Client {
 			'status'   => isset( $item['status'] ) ? (string) $item['status'] : '',
 			'photo'    => $photo,
 		);
+	}
+
+	/**
+	 * Accept only usable http(s) photo URLs.
+	 *
+	 * The public Petstore dataset often stores junk like "kangs url" in photoUrls.
+	 *
+	 * @param mixed $candidate Raw photo URL candidate.
+	 * @return string
+	 */
+	private static function normalize_photo_url( $candidate ) {
+		if ( ! is_string( $candidate ) ) {
+			return '';
+		}
+
+		$candidate = trim( $candidate );
+		if ( '' === $candidate ) {
+			return '';
+		}
+
+		// Reject obvious non-URLs from the demo dataset.
+		if ( ! preg_match( '#^https?://#i', $candidate ) ) {
+			return '';
+		}
+
+		$url = esc_url_raw( $candidate );
+		if ( '' === $url ) {
+			return '';
+		}
+
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		if ( empty( $host ) ) {
+			return '';
+		}
+
+		// example.com / example.org are reserved and never serve real pet photos.
+		$host = strtolower( (string) $host );
+		if ( in_array( $host, array( 'example.com', 'www.example.com', 'example.org', 'www.example.org' ), true ) ) {
+			return '';
+		}
+
+		return $url;
 	}
 
 	/**

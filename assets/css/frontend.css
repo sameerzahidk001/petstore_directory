@@ -24,6 +24,10 @@
 	font-weight: 600;
 }
 
+.petstore-directory-photo {
+	min-width: 72px;
+}
+
 .petstore-directory-photo img {
 	display: block;
 	width: 64px;
@@ -32,8 +36,23 @@
 	border-radius: 4px;
 }
 
+.petstore-directory-photo img.is-broken {
+	display: none;
+}
+
+.petstore-directory-photo-fallback {
+	display: none;
+	color: #98a2b3;
+	font-size: 12px;
+}
+
+.petstore-directory-photo img.is-broken + .petstore-directory-photo-fallback {
+	display: inline;
+}
+
 .petstore-directory-no-photo {
 	color: #98a2b3;
+	font-size: 12px;
 }
 
 .petstore-directory-error {
